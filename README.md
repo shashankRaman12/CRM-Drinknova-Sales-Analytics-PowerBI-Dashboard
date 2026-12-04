@@ -184,6 +184,7 @@ The solution follows a **Star Schema** design to improve report performance and 
 | Star Schema Modeling   | Data Modeling            |
 | Bookmarks              | Dynamic Navigation       |
 | Conditional Formatting | Performance Highlighting |
+| Power BI Modeling MCP  | AI-assisted model queries and documentation |
 
 ---
 
@@ -216,19 +217,42 @@ The solution follows a **Star Schema** design to improve report performance and 
 
 ---
 
+## 🤖 Extension: Asking the Model Questions in Plain English (MCP + AI)
+
+I connected an AI assistant (Claude) to this Power BI model through Microsoft's **Power BI Modeling MCP server**:
+
+* Added descriptions to all 16 measures
+* Asked 8 business questions in plain English
+* The assistant answered each one with a DAX query, and **all 8 matched the report**
+
+Lessons:
+* MCP works on the semantic model, not on report pages or bookmarks
+* Renaming through MCP breaks report visuals
+* Every answer must be checked against the report
+
+➡️ Full write-up: [MCP-AI-Assistant/README.md](MCP-AI-Assistant/README.md) · Queries: [queries.dax](MCP-AI-Assistant/queries.dax)
+
+---
+
 ## 📁 Repository Structure
 
 ```text
-DrinkNova-CRM-Sales-Analytics/
+CRM-Drinknova-Sales-Analytics-PowerBI-Dashboard/
 │
-├── Dashboard.pbix
+├── Dashboard/
+│   └── DrinkNova_dashboard.pbix
+│
 ├── Dataset/
-│   └── sales_data.xlsx
+│   └── DrinkNova sample Data.xlsx
 │
 ├── Images/
-│   ├── dashboard_salesperson.png
-│   ├── dashboard_product.png
-│   └── data_model.png
+│   ├── Model View.png
+│   ├── Product View.png
+│   └── Sales person view.png
+│
+├── MCP-AI-Assistant/
+│   ├── README.md
+│   └── queries.dax
 │
 └── README.md
 ```
@@ -245,6 +269,7 @@ DrinkNova-CRM-Sales-Analytics/
 * Business Analytics
 * CRM Reporting
 * Data Visualization
+* AI-Assisted Analytics (MCP)
 
 ---
 

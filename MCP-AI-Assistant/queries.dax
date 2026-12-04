@@ -1,0 +1,81 @@
+// DAX queries run through the Power BI Modeling MCP server
+// Model: DrinkNova_dashboard_AI (measures: [Total Sales], [Total Profit], [Profit %])
+
+// --- Check query: totals unchanged after adding descriptions ---
+EVALUATE
+ROW (
+    "Total Sales", [Total Sales],
+    "Profit %", [Profit %]
+)
+
+// --- Q1, Q2, Q3: product sales, profit and margin ---
+// Q1 = top 5 rows; Q2 = sort by ProfitPct; Q3 = Sales above the average product and ProfitPct below overall 60.3%
+EVALUATE
+SUMMARIZECOLUMNS (
+    shipments[Product],
+    "Sales", [Total Sales],
+    "Profit", [Total Profit],
+    "ProfitPct", [Profit %]
+)
+ORDER BY [Sales] DESC
+
+// --- Q4: countries (Germany, India, France) ---
+EVALUATE
+SUMMARIZECOLUMNS (
+    shipments[Geography],
+    "Sales", [Total Sales],
+    "Profit", [Total Profit],
+    "ProfitPct", [Profit %]
+)
+
+// --- Q4 detail: each product by country ---
+EVALUATE
+FILTER (
+    SUMMARIZECOLUMNS (
+        shipments[Product],
+        shipments[Geography],
+        "Sales", [Total Sales],
+        "ProfitPct", [Profit %]
+    ),
+    shipments[Geography] IN { "Germany", "India", "France" }
+)
+ORDER BY shipments[Product], shipments[Geography]
+
+// --- Q5: categories ---
+EVALUATE
+SUMMARIZECOLUMNS (
+    products[Category],
+    "Sales", [Total Sales],
+    "Profit", [Total Profit],
+    "ProfitPct", [Profit %],
+    "Shipments", COUNTROWS ( shipments )
+)
+ORDER BY [Sales] DESC
+
+// --- Q6 and Q8: salespeople (sort by Profit for Q6, by Sales for Q8) ---
+EVALUATE
+SUMMARIZECOLUMNS (
+    shipments[Sales person],
+    "Sales", [Total Sales],
+    "Profit", [Total Profit],
+    "ProfitPct", [Profit %]
+)
+ORDER BY [Profit] DESC
+
+// --- Q7: sales up but margin down (Mar-Aug 2023 vs Sep 2023-Feb 2024) ---
+DEFINE
+    VAR t =
+        ADDCOLUMNS (
+            VALUES ( shipments[Sales person] ),
+            "S1", CALCULATE ( [Total Sales], shipments[Date] >= DATE ( 2023, 3, 1 ), shipments[Date] <= DATE ( 2023, 8, 31 ) ),
+            "S2", CALCULATE ( [Total Sales], shipments[Date] >= DATE ( 2023, 9, 1 ), shipments[Date] <= DATE ( 2024, 2, 29 ) ),
+            "M1", CALCULATE ( [Profit %], shipments[Date] >= DATE ( 2023, 3, 1 ), shipments[Date] <= DATE ( 2023, 8, 31 ) ),
+            "M2", CALCULATE ( [Profit %], shipments[Date] >= DATE ( 2023, 9, 1 ), shipments[Date] <= DATE ( 2024, 2, 29 ) )
+        )
+EVALUATE
+ADDCOLUMNS (
+    t,
+    "SalesChg", DIVIDE ( [S2] - [S1], [S1] ),
+    "MarginChgPts", ( [M2] - [M1] ) * 100
+)
+ORDER BY [SalesChg] DESC
